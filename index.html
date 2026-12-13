@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Return to Sender</title>
+<title>Nightline Courier</title>
 <meta name="claude:search" content="A first-person 3D horror game in the browser. You play a night-shift delivery worker collecting parcels and paper scraps across three dark floors, riding a rusty elevator against a timer. Joystick, swipe and tilt controls.">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -36,6 +36,12 @@ button{font:inherit;color:#ddd5c5;background:#1b1512dd;border:1px solid #6b4a33;
 h1{font-size:30px;letter-spacing:4px;color:#c4472f;margin-bottom:8px}
 p{margin:8px 0}
 .paper{background:#cbbd9c;color:#231a10;text-align:left;padding:10px 12px;margin:8px 0;border-radius:2px;box-shadow:0 0 12px #000 inset}
+#menu{background:#000;padding:8px}#menu>#title{display:flex;align-items:center;justify-content:center;gap:22px;max-width:920px;margin:auto}
+#title img{width:min(92vh,48vw);aspect-ratio:1;border-radius:14px;animation:flick 6s infinite}#title>div{max-width:380px}#title p{margin:6px 0}
+#title button{background:#b9a176;color:#231509;border:1px dashed #5c3d20;border-radius:2px;font-weight:700;padding:8px 12px}
+#title #startBtn{font-size:18px;padding:11px 28px;color:#8e1f16}#stuck{letter-spacing:6px;color:#c4472f;font-size:20px;animation:flick 3.1s infinite}
+@keyframes flick{0%,100%{filter:brightness(1)}47%{filter:brightness(1)}49%{filter:brightness(.45)}51%{filter:brightness(1.1)}53%{filter:brightness(.6)}55%{filter:brightness(1)}}
+@media (orientation:portrait){#menu>#title{flex-direction:column;gap:8px}#title img{width:min(86vw,44vh)}}
 #rot{position:fixed;top:40%;left:0;right:0;text-align:center;display:none;pointer-events:none;color:#ffb35c}
 @media (orientation:portrait){#rot{display:block}#dlg{width:92%;bottom:150px}#obj{font-size:12px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -48,14 +54,15 @@ p{margin:8px 0}
 <div id="rot">Turn your phone sideways</div>
 <div id="joy"><div id="knob"></div></div>
 <div id="btns"><button id="infoBtn" aria-label="How to play">i</button><button id="setBtn">Pause ⚙</button><button id="credBtn" aria-label="Credits">©</button><button id="invBtn">Scraps</button></div>
-<div class="screen on" id="menu"><div>
-<h1>RETURN TO SENDER</h1>
-<p>Another night shift. Three floors. Nine parcels. One torn page.</p>
+<div class="screen on" id="menu"><div id="title">
+<img src="img/title.jpg" alt="Nightline Courier: a parcel stamped Return to Sender outside lift number 17">
+<div><p>Another night shift. Three floors. Nine parcels. One torn page.</p>
 <p><i>Some deliveries are overdue.</i></p>
-<p>Headphones on. Phone brightness low. Lights off.</p>
+<p id="stuck">11:58 PM</p>
 <p><button id="startBtn">Start shift</button></p>
 <p><button id="infoBtn2">How to play</button> <button id="setBtn2">Settings</button> <button id="credBtn2">Credits</button></p>
-<p><button id="installBtn">Install as app</button></p></div></div>
+<p><button id="installBtn">Install as app</button></p>
+<p style="opacity:.6;font-size:12px">Headphones on. Phone brightness low. Lights off.</p></div></div></div>
 <div class="screen" id="panel"><div><div id="panelBody"></div><p><button id="panelBtn">Close</button></p></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -74,7 +81,9 @@ const RUST=rust(),IRON=std({color:0x2c2724,metalness:.6,roughness:.5});
 
 const NAMES=['R. Fernandes','M. Okafor','S. Banerjee','L. Novak','A. Qureshi','P. Iyer','D. Marsh','K. Tanaka','E. Volkov','N. Haddad','C. Moreau','T. Mbeki'];
 const STREETS=['14 Hollow Lane','221 Kiln Road','7 Ashgrove Court','52 Tannery Street','9 Widow\'s Walk','303 Canal End','88 Lantern Row','1 Mercy Hill'];
-const info=(name)=>({name:name||pick(NAMES),addr:pick(STREETS),date:`${1+Math.random()*28|0}/${1+Math.random()*12|0}/${pick([1994,1998,2003,2011,2019])}`,id:'NS-'+(1000+Math.random()*8999|0)});
+const FIRST=['Asha','Victor','Mira','Jonas','Farah','Luis','Priya','Owen','Nadia','Kenji','Clara','Samir','Ingrid','Theo','Lucia','Arjun','Hana','Marcus','Zoya','Felix'],LAST=['Varma','Hale','Ortiz','Brandt','Khan','Romero','Nair','Price','Haddad','Sato','Weiss','Das','Lund','Mercer','Ferro','Rao','Kim','Doyle','Petrova','Stone'];
+let nameN=Math.random()*400|0;const newName=()=>{nameN++;return FIRST[nameN%20]+' '+LAST[(nameN*7+(nameN/20|0))%20]};
+const info=(name)=>({name:name||newName(),addr:pick(STREETS),date:`${1+Math.random()*28|0}/${1+Math.random()*12|0}/${pick([1994,1998,2003,2011,2019])}`,id:'NS-'+(1000+Math.random()*8999|0)});
 function labelTex(d,target){return canvasTex(256,256,(g,w,h)=>{g.fillStyle=pick(['#8a6a43','#7c5d3a','#96774f','#6f5640']);g.fillRect(0,0,w,h);grime(g,w,h,700,'30,15,0');
 g.fillStyle='rgba(190,160,100,.55)';g.fillRect(104,0,48,h);
 g.fillStyle=target?'#efe6cf':'#cfc6ae';g.fillRect(24,66,208,140);
@@ -83,7 +92,7 @@ g.font='bold 18px monospace';g.fillText('TO: '+d.name,34,111);g.font='14px monos
 for(let x=34;x<214;){const b=rnd(1,4);g.fillRect(x,172,b,24);x+=b+rnd(1,4)}
 g.save();g.translate(190,44);g.rotate(-.2);g.strokeStyle=g.fillStyle='#8e1f16';g.lineWidth=3;g.strokeRect(-55,-17,110,30);g.font='bold 14px monospace';g.fillText(pick(['FRAGILE','URGENT','RETURNED','NIGHT ONLY']),-45,4);g.restore();
 g.strokeStyle='#3b2a17';g.lineWidth=5;g.strokeRect(2,2,252,252)})}
-const BOXES=Array.from({length:18},()=>std({map:labelTex(info()),color:0xbbbbbb}));
+const BOXES=Array.from({length:40},()=>std({map:labelTex(info()),color:0xbbbbbb}));
 const geo=new T.BoxGeometry(1,1,1);
 function box(p,w,h,d,x,y,z,m){const o=new T.Mesh(geo,m);o.scale.set(w,h,d);o.position.set(x,y,z);p.add(o);return o}
 
@@ -96,11 +105,11 @@ function tone(type,f1,f2,dur,vol,delay=0){if(!A)return;const t=A.currentTime+del
 let noiseBuf;
 const BUF={},LOOPS={};
 function loadSounds(){['background','john-1','john-2','drop','riser','clock','piano','wolf','scream','tension','heartbeat','radio'].forEach(n=>fetch('sounds/'+n+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>A.decodeAudioData(b,d=>BUF[n]=d)).catch(()=>{}))}
-function play(n,vol=.7,o={}){if(!A||!BUF[n])return null;const src=A.createBufferSource(),g=A.createGain();src.buffer=BUF[n];src.loop=!!o.loop;g.gain.value=vol;let out=g;
+function play(n,vol=.7,o={}){if(!A||!BUF[n])return null;const src=A.createBufferSource(),g=A.createGain();src.buffer=BUF[n];src.loop=!!o.loop;src.playbackRate.value=o.rate||1;g.gain.value=vol;let out=g;
 if(o.from){const pn=A.createPanner();pn.panningModel='HRTF';pn.rolloffFactor=0;pn.positionX?(pn.positionX.value=o.from[0],pn.positionZ.value=o.from[1]):pn.setPosition(o.from[0],0,o.from[1]);g.connect(pn);out=pn}
 src.connect(g);out.connect(master);src.start();return{src,g}}
-function amb(n,vol){if(vol>0){if(!LOOPS[n])LOOPS[n]=play(n,vol,{loop:true});else LOOPS[n].g.gain.value=vol}else if(LOOPS[n]){LOOPS[n].src.stop();delete LOOPS[n]}}
-function mixLoops(){if(!A)return;const on=S.state=='play'||S.state=='ride',t=S.time;amb('background',S.state=='menu'?0:.28);if(BUF.background)droneGain.gain.value=0;
+function amb(n,vol,rate){if(vol>0){if(!LOOPS[n])LOOPS[n]=play(n,vol,{loop:true,rate});else LOOPS[n].g.gain.value=vol}else if(LOOPS[n]){LOOPS[n].src.stop();delete LOOPS[n]}}
+function mixLoops(){if(!A)return;const on=S.state=='play'||S.state=='ride',t=S.time;amb('background',S.state=='menu'?0:.13,.78);droneGain.gain.value=S.state=='ride'?.11:.03;
 amb('tension',on&&S.floor==2&&!S.panic?.14:0);amb('clock',S.state=='play'&&!S.paused&&t<=60?.45:0);amb('heartbeat',S.state=='play'&&!S.paused&&t<=30?.7:0);
 const a=S.panic&&S.state=='play'&&!S.paused?W.items.find(i=>i.type=='alarm'):null,d=a?Math.hypot(cam.position.x,cam.position.z-17.65):0;amb('radio',a?clamp(1.6-d*.03,.7,1.5):0)}
 
@@ -117,11 +126,11 @@ chain:()=>{for(let i=0;i<5;i++){const f=rnd(1800,3800);tone('triangle',f,f*.9,.1
 wind:()=>noise(rnd(250,450),rnd(700,1100),2.6,.22,0,9),
 slam:()=>{noise(900,80,.5,.8,0,1,'lowpass');tone('sine',80,30,.7,.4)},
 scrape:()=>noise(rnd(300,500),rnd(900,1300),.8,.3,0,4),
-scream:()=>{if(play('scream',1.2))return;noise(600,3500,1.3,.7,0,.7);[190,203,411,437].forEach(n=>tone('sawtooth',n,n*2.3,1.2,.14))},
+scream:()=>{noise(600,3500,1.3,.7,0,.7);[190,203,411,437].forEach(n=>tone('sawtooth',n,n*2.3,1.2,.14))},
 creak:()=>{const k=rnd(.7,1.4);tone('sawtooth',rnd(90,160)*k,rnd(200,320)*k,rnd(.6,1.2),.05);tone('square',70*k,110*k,.7,.02,.2)},meow:()=>{noise(5000,2500,.45,.25,0,.6,'highpass');tone('sawtooth',330,150,.6,.07,.1);tone('sawtooth',347,140,.6,.06,.1)},thud:()=>tone('sine',110,30,.6,.45),whisper:()=>{[0,.22,.55,.8].forEach(d=>noise(rnd(700,1600),rnd(900,2400),rnd(.18,.34),.35,d,6))},pick:()=>noise(rnd(380,520),120,.22,.55,0,1,'lowpass'),sting:()=>{[233,247,466].forEach(n=>tone('sawtooth',n,n*.7,1.4,.09))},beat:()=>{tone('sine',70,38,.18,.35);tone('sine',62,36,.18,.25,.22)},alarm:v=>{for(let i=0;i<6;i++){tone('square',i%2?1480:1050,i%2?1480:1050,.14,v*1.8,i*.15);tone('sawtooth',i%2?740:525,i%2?740:525,.14,v,i*.15)}}};
 function music(dt){musicT-=dt;if(musicT>0)return;const tense=S.panic||S.time<45;musicT=tense?.75:2.4;sfx.beat();tone('sine',pick([110,117,156]),pick([104,110,147]),2,tense?.07:.04,.1)}
 
-const FLOORS=[{name:'Floor 1: Parcel warehouse',wall:'#4a4d49',floor:'#2e2a24',fog:0x07090a},{name:'Floor 2: The archive',wall:'#3f2f2b',floor:'#241a15',fog:0x0a0707},{name:'Floor 3: Sorting hall',wall:'#2c3538',floor:'#1c2022',fog:0x05080a}];
+const FLOORS=[{name:'Floor -4: Parcel warehouse',wall:'#4a4d49',floor:'#2e2a24',fog:0x07090a},{name:'Floor -9: The archive',wall:'#3f2f2b',floor:'#241a15',fog:0x0a0707},{name:'Floor -17: Sorting hall',wall:'#2c3538',floor:'#1c2022',fog:0x05080a}];
 const WORDS=['YOU','HAVE','DONE','THIS','BEFORE,','JOHN.'],shuffle=a=>a.sort(()=>Math.random()-.5),newOrder=()=>[...shuffle([0,1,2,5]),...shuffle([3,4])];let ORDER=newOrder();
 let S={floor:0,state:'menu'},scene,W,yaw=0,pit=0,bag=[];
 const CFG={vol:.8,bright:1,sens:1.7,tilt:true};try{Object.assign(CFG,JSON.parse(localStorage.getItem('rts')||'{}'))}catch(e){}
@@ -158,7 +167,7 @@ box(lift,2.4,.07,.07,0,1,2.52,brass);box(lift,.06,.75,.34,1.23,1.35,.55,dark);fo
 for(let i=-4;i<=4;i++)box(lift,.035,.03,1.1,i*.09,2.73,1.3,dark);[-.7,.75].forEach(x=>box(lift,.03,.5,.03,x,2.5,2.2,dark));
 const plate=canvasTex(256,64,g=>{g.fillStyle='#8a7440';g.fillRect(0,0,256,64);grime(g,256,64,200,'60,25,0');g.fillStyle='#1a120a';g.font='bold 22px monospace';g.textAlign='center';g.fillText('MAX LOAD: 1 SOUL',128,40)});
 box(lift,.75,.19,.02,0,2.2,2.53,std({map:plate}));W.lift=lift;
-const insp=canvasTex(256,48,g=>{g.fillStyle='#6d6a5c';g.fillRect(0,0,256,48);grime(g,256,48,150,'40,20,0');g.fillStyle='#14100a';g.font='bold 20px monospace';g.textAlign='center';g.fillText('INSPECTION DUE: 1998',128,31)});box(lift,.62,.12,.02,0,1.96,2.53,std({map:insp}));
+const insp=canvasTex(256,48,g=>{g.fillStyle='#6d6a5c';g.fillRect(0,0,256,48);grime(g,256,48,150,'40,20,0');g.fillStyle='#14100a';g.font='bold 18px monospace';g.textAlign='center';g.fillText('LIFT No. 17 · DUE 1998',128,31)});box(lift,.62,.12,.02,0,1.96,2.53,std({map:insp}));
 box(lift,.26,.26,.05,.62,2.2,2.52,dark);const red=std({color:0x7a140f,roughness:.5,emissive:0x1a0000}),btn=new T.Mesh(new T.CylinderGeometry(.08,.09,.07,20),red);btn.rotation.x=Math.PI/2;btn.position.set(.62,2.2,2.47);lift.add(btn);W.button=btn;
 W.doors=[-1,1].map(s=>{const d=box(lift,1.3,2.8,.12,s*.65,1.4,0,rust());box(d,.08,1,1.2,-s*.47,0,0,IRON);box(d,.03,.03,1.3,0,.3,0,IRON);box(d,.03,.03,1.3,0,-.3,0,IRON);return d});
 const bulb=new T.PointLight(0xffa860,1.1,5,2);bulb.position.set(0,2.5,16.4);scene.add(bulb);W.bulb=bulb;
@@ -181,28 +190,28 @@ const k=at[0]?1:-1,m=new T.Mesh(new T.PlaneGeometry(1.3,1.65),std({map:clipTex(c
 const face=canvasTex(256,256,g=>{const o=(r,c)=>{g.fillStyle=c;g.beginPath();g.arc(128,128,r,0,7);g.fill()};o(124,'#3a1d10');o(108,'#b9ad8c');g.strokeStyle='#1c120a';g.lineCap='round';for(let i=0;i<12;i++){const a=i*Math.PI/6;g.lineWidth=6;g.beginPath();g.moveTo(128+86*Math.cos(a),128+86*Math.sin(a));g.lineTo(128+100*Math.cos(a),128+100*Math.sin(a));g.stroke()}
 const hand=(min,len,w)=>{const a=min/60*7-0;const t=min*Math.PI/30-Math.PI/2;g.lineWidth=w;g.beginPath();g.moveTo(128,128);g.lineTo(128+len*Math.cos(t),128+len*Math.sin(t));g.stroke()};hand(59.8,55,11);hand(58,88,7);o(8,'#7a150d');grime(g,256,256,150,'70,35,0')});
 const wc=new T.Mesh(new T.PlaneGeometry(1.1,1.1),new T.MeshBasicMaterial({map:face,transparent:true,color:0x9a9a9a}));wc.position.set(1.9,2.9,-14.98);scene.add(wc);
-cam.position.set(0,1.6,16.6);yaw=0;pit=0;S.state='ride';S.grab=null;S.liftSaid=false;S.idle=0;S.walk=0;S.talk=14;S.line=0;S.cool0=[22,12,7][n];
-if(n){const m=box(scene,.55,.45,.55,cellX(5),.23,-11,BOXES[n]);W.follower=m}$('black').style.display='none';S.ride=0;S.time=180;S.panic=false;S.alarmDone=false;S.got=0;S.cool=S.cool0;S.elapsed=0;S.since=0;S.hint=0;S.johns=0;S.wolf=rnd(30,60);S.ap=[20,14,9][n];obj();
-say(["My shift starts now. Nine parcels. Shouldn't take long.",'This lift only goes up? Strange place for a delivery.','Last floor. Then home.'][n]);sfx.creak()}
+cam.position.set(0,1.6,16.6);yaw=0;pit=0;S.state='ride';S.grab=null;S.liftSaid=false;S.idle=0;S.walk=0;S.talk=8;S.line=0;S.cool0=[22,12,7][n];
+if(n){const m=box(scene,.55,.45,.55,cellX(5),.23,-11,BOXES[n]);W.follower=m}$('black').style.display='none';S.ride=0;S.time=180;S.panic=false;S.alarmDone=false;S.got=0;S.cool=S.cool0;S.elapsed=0;S.busy=4;S.since=0;S.hint=0;S.johns=0;S.wolf=rnd(30,60);S.ap=[20,14,9][n];obj();
+say(["My shift starts now. Nine parcels. Shouldn't take long.",'This lift only goes down? Strange place for a delivery.','Last floor. Then home.'][n]);sfx.creak()}
 
 function soft(g,blur,color,draw){g.save();g.shadowColor=color;g.shadowBlur=blur;g.shadowOffsetX=2000;g.translate(-2000,0);g.fillStyle='#000';draw();g.restore()}
 function figure(g){g.beginPath();g.ellipse(128,70,30,40,0,0,7);g.moveTo(100,100);g.quadraticCurveTo(58,130,48,255);g.quadraticCurveTo(62,300,45,385);g.lineTo(78,350);g.lineTo(90,460);g.lineTo(115,390);g.lineTo(135,480);g.lineTo(152,385);g.lineTo(185,450);g.lineTo(178,345);g.lineTo(215,380);g.quadraticCurveTo(195,290,208,245);g.quadraticCurveTo(198,125,156,100);g.fill()}
 function smoke(g,n){for(let i=0;i<n;i++){const x=rnd(60,196),y=rnd(110,450),r=rnd(14,38),gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(0,0,0,.45)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2)}}
-const GHOST=canvasTex(256,512,g=>{soft(g,45,'rgba(150,170,185,.55)',()=>figure(g));soft(g,22,'#000',()=>figure(g));soft(g,8,'rgba(0,0,0,.9)',()=>figure(g));smoke(g,70)});
+const GHOST=new T.TextureLoader().load('img/ghost.png');
 const CAT=canvasTex(256,192,g=>{const body=()=>{g.beginPath();g.ellipse(115,115,68,34,0,0,7);g.ellipse(188,88,30,27,0,0,7);g.fill();[[168,72,166,38,188,64],[192,62,214,38,212,76]].forEach(t=>{g.beginPath();g.moveTo(t[0],t[1]);g.lineTo(t[2],t[3]);g.lineTo(t[4],t[5]);g.fill()});g.lineWidth=14;g.lineCap='round';g.strokeStyle='#000';g.beginPath();g.moveTo(55,105);g.quadraticCurveTo(5,95,28,40);[[70,130,45,175],[95,140,100,178],[145,138,160,178],[165,128,205,165]].forEach(l=>{g.moveTo(l[0],l[1]);g.lineTo(l[2],l[3])});g.stroke()};
 g.save();g.shadowColor='rgba(190,215,235,1)';g.shadowBlur=24;g.shadowOffsetX=2000;g.translate(-2000,0);g.strokeStyle='#000';body();g.restore();g.save();g.shadowColor='#000';g.shadowBlur=9;g.shadowOffsetX=2000;g.translate(-2000,0);body();g.restore();
 [180,198].forEach(x=>soft(g,10,'#d8ff55',()=>{g.beginPath();g.ellipse(x,86,8,6,0,0,7);g.fill()}))});
 function sprite(map,w,h,o){const m=new T.Sprite(new T.SpriteMaterial(Object.assign({map,transparent:true,depthWrite:false},o)));m.scale.set(w,h,1);scene.add(m);return m}
 
 let rush,rushT=0,rushDone;
-function charge(cb){S.state='charge';rushT=0;rushDone=cb;rush=sprite(GHOST,1.6,3.2,{fog:false,depthTest:false});rush.renderOrder=9;rush.visible=false;$('dlg').style.display='none';sfx.scream()}
+function charge(cb){S.state='charge';rushT=0;rushDone=cb;rush=sprite(GHOST,2,3.05,{fog:false,depthTest:false});rush.renderOrder=9;rush.visible=false;$('dlg').style.display='none';sfx.scream()}
 function rushStep(dt){rushT+=dt;const k=Math.min(rushT/.45,1),dir=new T.Vector3(0,0,-1).applyQuaternion(cam.quaternion),grow=1+k*k*k*7;
-rush.visible=true;rush.scale.set(1.6*grow,3.2*grow,1);rush.position.copy(cam.position).addScaledVector(dir,.7+9*(1-k));rush.position.y-=.2;
+rush.visible=true;rush.scale.set(2*grow,3.05*grow,1);rush.position.copy(cam.position).addScaledVector(dir,.7+9*(1-k));rush.position.y-=.2;
 if(k>=1)$('black').style.display='block';
 if(rushT>1.3){scene.remove(rush);$('black').style.display='none';S.state='end';rushDone()}}
 
-function ending(){panel('<h1>TO: JOHN</h1><div class="paper">TO: JOHN<br>FROM: JOHN<br>9 WIDOW\'S WALK<br>SENT: TONIGHT<br><br><b>RETURN TO SENDER.</b></div>','Open it',()=>{sfx.rustle();panel('<h1>INSIDE</h1><div class="paper"><b>ACCIDENT REPORT, 1998</b><br>Incident: Road traffic accident.<br>Employee: John.<br>Staff ID: NS-1998.<br>Last recorded delivery: 9 Widow\'s Walk.<br>Vehicle: Company van.<br>Time: 11:58 PM.<br>Status: <b style="color:#8e1f16">DECEASED.</b></div><p>John: That smell... that\'s me.</p>','Continue',()=>charge(()=>{S.loop=true;bag=[];ORDER=newOrder();build(0)}))})}
-const receipt=()=>{panel('<div class="paper"><b>NIGHTLINE COURIER</b><br>SHIFT COMPLETION RECEIPT<br><br>ATTEMPT: 48<br>PARCEL: NS-1998<br>SIGNED FOR BY: JOHN<br><br>PREVIOUS ATTEMPTS:<div style="white-space:nowrap;overflow:hidden;font-size:24px">'+'|||| '.repeat(14)+'</div><br>THANK YOU FOR YOUR SERVICE.</div><p>John: That\'s my signature. I haven\'t signed anything.</p><p><b>THE END?</b></p>','...',()=>location.reload());setTimeout(()=>location.reload(),14000)};
+function ending(){panel('<h1>TO: JOHN</h1><div class="paper">TO: JOHN<br>FROM: JOHN<br>9 WIDOW\'S WALK<br>SENT: TONIGHT<br><br><b>RETURN TO SENDER.</b></div>','Open it',()=>{sfx.rustle();panel('<h1>INSIDE</h1><div class="paper"><b>ACCIDENT REPORT, 1998</b><br>Incident: Road traffic accident.<br>Date: Friday, 17 July 1998.<br>Employee: John.<br>Staff ID: NS-0017.<br>Last recorded delivery: 9 Widow\'s Walk.<br>Vehicle: Company van.<br>Time: 11:58 PM.<br>Status: <b style="color:#8e1f16">DECEASED.</b></div><p>John: That smell... that\'s me.</p>','Continue',()=>charge(()=>{S.loop=true;bag=[];ORDER=newOrder();build(0)}))})}
+const receipt=()=>{panel('<div class="paper"><b>NIGHTLINE COURIER</b><br>SHIFT COMPLETION RECEIPT<br><br>ATTEMPT: 49<br>PARCEL: NS-0017<br>SIGNED FOR BY: JOHN<br><br>PREVIOUS ATTEMPTS:<div style="white-space:nowrap;overflow:hidden;font-size:24px">'+'|||| '.repeat(14)+'</div><br>THANK YOU FOR YOUR SERVICE.</div><p>John: That\'s my signature. I haven\'t signed anything.</p><p><b>THE END?</b></p>','...',()=>location.reload());setTimeout(()=>location.reload(),14000)};
 
 function art(v,open){return canvasTex(512,640,g=>{const oval=(x,y,a,b,c)=>{g.fillStyle=c;g.beginPath();g.ellipse(x,y,a,b,0,0,7);g.fill()},poly=(c,...n)=>{g.fillStyle=c;g.beginPath();g.moveTo(n[0],n[1]);for(let i=2;i<n.length;i+=2)g.lineTo(n[i],n[i+1]);g.fill()};
 const bg=g.createRadialGradient(256,260,40,256,320,400);bg.addColorStop(0,['#4a4030','#2f3b35','#4a2b28','#2c3448','#4d4a3a','#38303f'][v]);bg.addColorStop(1,'#08070a');g.fillStyle=bg;g.fillRect(0,0,512,640);
@@ -219,8 +228,8 @@ if(v==5){rc('#0c0b0e',0,520,512,120);rc('#35292b',100,200,312,330);poly('#1c1416
 for(let i=0;i<900;i++){g.strokeStyle=`rgba(${Math.random()<.5?'0,0,0':'200,180,140'},.07)`;g.lineWidth=rnd(1,4);const x=rnd(0,512),y=rnd(0,640);g.beginPath();g.moveTo(x,y);g.lineTo(x+rnd(-14,14),y+rnd(-14,14));g.stroke()}
 g.strokeStyle='#5a4321';g.lineWidth=40;g.strokeRect(20,20,472,600);g.strokeStyle='#a8874a';g.lineWidth=5;g.strokeRect(6,6,500,628);g.strokeRect(40,40,432,560)})}
 let ART;
-const CLIPS=[[['STAFF NOTICE','Please report missing personnel.'],['EVENING POST, 1998','COURIER MISSING AFTER BELL. Van found running. No driver inside.'],['NOTICE','CLOCK OUT BEFORE LEAVING.']],
-[['EVENING POST, 1998','NIGHT RUN ENDS IN TRAGEDY. Company van left the road at 11:58 PM. Driver was rushing one last delivery.'],['STAFF MEMO','Do not respond when the archive calls your name.'],['RECORDS, 1998','Records must be retained for 5 years.']],
+const CLIPS=[[['STAFF NOTICE','Please report missing personnel.'],['POST, 18 JULY 1998','COURIER MISSING AFTER BELL. Van found running. No driver inside.'],['NOTICE','CLOCK OUT BEFORE LEAVING.']],
+[['POST, 18 JULY 1998','NIGHT RUN ENDS IN TRAGEDY. Company van left the road at 11:58 PM. Driver was rushing one last delivery.'],['STAFF MEMO','Do not respond when the archive calls your name.'],['RECORDS, 1998','Records must be retained for 5 years.']],
 [['NOTICE','NO UNCLAIMED PARCELS TO BE LEFT OVERNIGHT.'],['DIARY PAGE','I counted the boxes twice. There were nine. There are always nine.'],['HANDWRITTEN','When the timer runs out, the shift starts again. Nobody clocks out.']]];
 const clipTex=([head,body])=>canvasTex(384,488,g=>{g.fillStyle='#b9ad8c';g.fillRect(0,0,384,488);grime(g,384,488,700,'80,50,10');g.fillStyle='#17110a';g.textAlign='center';g.font='bold 30px serif';g.fillText(head,192,54);g.fillRect(24,70,336,4);g.fillRect(24,80,336,2);
 g.font='bold 34px serif';let line='',y=134;body.split(' ').forEach(w=>{if(g.measureText(line+w).width>330){g.fillText(line,192,y);y+=44;line=''}line+=w+' '});g.fillText(line,192,y);g.fillStyle='#0004';for(y+=34;y<460;y+=20)g.fillRect(34,y,rnd(240,316),7)});
@@ -262,23 +271,23 @@ function checkPanic(){if(S.floor!=2||S.panic||S.alarmDone||S.got<2||bag.length<6
 W.items.push({type:'alarm',m:W.button});
 panel(`<h1>THE MESSAGE</h1><canvas id="page"></canvas><p>John: That's my handwriting.</p>`,'Continue',obj);drawPage($('page'))}
 
-function apparition(){const fx=-Math.sin(yaw),fz=-Math.cos(yaw),p=cam.position;let dist=0;for(let d=1;d<=7;d+=.5){if(solid(p.x+fx*d,p.z+fz*d))break;dist=d}if(dist<3)return false;
-play('riser',.6);setTimeout(()=>{if(S.state!='play')return;const m=sprite(GHOST,1.3,2.6);m.position.set(p.x+fx*dist,1.25,p.z+fz*dist);W.fx.push({m,life:2.4,near:2,fade:true});sfx.sting()},900);return true}
-function timed(dt){const p=cam.position,n=S.floor;S.elapsed+=dt;S.since+=dt;
+function apparition(){if(S.busy>0)return false;const fx=-Math.sin(yaw),fz=-Math.cos(yaw),p=cam.position;let dist=0;for(let d=1;d<=7;d+=.5){if(solid(p.x+fx*d,p.z+fz*d))break;dist=d}if(dist<3)return false;S.busy=7;
+setTimeout(()=>{if(S.state!='play')return;const m=sprite(GHOST,1.75,2.65);m.position.set(p.x+fx*dist,1.25,p.z+fz*dist);W.fx.push({m,life:2.4,near:2,fade:true});sfx.sting()},900);return true}
+function timed(dt){const p=cam.position,n=S.floor;S.elapsed+=dt;S.busy-=dt;S.since+=dt;
 S.ap-=dt;if(S.ap<0&&!S.panic)S.ap=apparition()?rnd(...[[30,40],[20,28],[13,19]][n]):2;
 const when=[[],[35],[22,85]][n];if(S.johns<when.length&&S.elapsed>when[S.johns]&&!S.panic){const i=n==1?1:S.johns+1;S.johns++;play('john-'+i,1.4,{from:[rnd(-.6,.6),2]})||sfx.whisper();say('John...','???')}
-S.wolf-=dt;if(S.wolf<0){S.wolf=rnd(55,95);play('wolf',.3,{from:[Math.random()<.5?-3:3,-1]})}
+S.wolf-=dt;if(S.wolf<0&&S.busy<=0){S.busy=5;S.wolf=rnd(55,95);play('wolf',.3,{from:[Math.random()<.5?-3:3,-1]})}
 const left=W.items.filter(i=>i.type=='parcel'||i.type=='scrap');if(left.length&&S.since>35&&!S.panic){const it=left.sort((a,b)=>a.m.position.distanceTo(p)-b.m.position.distanceTo(p))[0],q=it.m.position;S.hint-=dt;
 if(S.hint<0){S.hint=4.5;const dx=q.x-p.x,dz=q.z-p.z,d=Math.hypot(dx,dz)||1,right=(dx*Math.cos(yaw)-dz*Math.sin(yaw))/d,ahead=(-dx*Math.sin(yaw)-dz*Math.cos(yaw))/d,v=clamp(1.3-d*.05,.25,1);
 if(A){const sp=A.createStereoPanner?A.createStereoPanner():null,keep=master;if(sp){sp.pan.value=right;sp.connect(keep);master=sp}for(let i=0;i<3;i++)noise(rnd(2500,3800),rnd(1200,2000),.16,v*(ahead<0?.5:.8),i*.2,.8);master=keep}it.flutter=1.2}}
 left.forEach(i=>{if(i.flutter>0){i.flutter-=dt;i.m.position.y=(i.type=='scrap'?.03:.23)+Math.abs(Math.sin(i.flutter*14))*.14*i.flutter;if(i.flutter<=0)i.m.position.y=i.type=='scrap'?.03:.23}})}
-function scare(){const d=new T.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),p=cam.position,k=Math.random()*(S.floor==1?9:8)|0;
+function scare(){if(S.busy>0)return;S.busy=7;const d=new T.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),p=cam.position,k=Math.random()*(S.floor==1?9:8)|0;
 const at=(dist,side)=>new T.Vector3(clamp(p.x+d.x*dist-d.z*side,-11.5,11.5),0,clamp(p.z+d.z*dist+d.x*side,-14.5,14.5));
 
 if(k==0){sfx.creak();if(Math.random()<.5)say(pick(['Hello?','I thought I locked that.',"Someone's been here.",'I can hear the lift.',"That's not where I left it.",'Was that the bell?']))}
 else if(k==1){const g=new T.Group(),dk=new T.MeshBasicMaterial({color:0x020202,transparent:true,opacity:.7}),eye=new T.MeshBasicMaterial({color:0x76883a,transparent:true,opacity:.6});box(g,.45,.22,.18,0,.22,0,dk);box(g,.2,.2,.2,.26,.38,0,dk);box(g,.05,.3,.05,-.24,.42,0,dk);[-.05,.05].forEach(z=>box(g,.02,.025,.025,.37,.41,z,eye));
 const side=(Math.random()<.5?-1:1),edge=Math.tan(cam.fov*Math.PI/360)*cam.aspect*3.2*.8,r=new T.Vector3(-d.z,0,d.x);g.position.copy(at(3.2,side*edge));const v=r.multiplyScalar(side*1.6);g.rotation.y=Math.atan2(-v.z,v.x);scene.add(g);W.fx.push({m:g,life:1.3,v});sfx.meow()}
-else if(k==2){const m=sprite(GHOST,1.2,2.4);m.position.copy(at(6,rnd(-.5,.5))).setY(1.2);W.fx.push({m,life:1.6,near:3,fade:true});sfx.sting()}
+else if(k==2){const m=sprite(GHOST,1.6,2.45);m.position.copy(at(6,rnd(-.5,.5))).setY(1.2);W.fx.push({m,life:1.6,near:3,fade:true});sfx.sting()}
 else if(k==3){W.lamps.forEach(l=>l.off=rnd(1,2.5));play('drop',.8)||sfx.thud();say('Great. Now the lights.')}
 else if(k==4){const o=box(scene,.6,.45,.6,0,3.4,0,pick(BOXES));o.position.copy(at(2.4,rnd(-.6,.6))).setY(3.4);W.fx.push({m:o,life:12,fall:0,tip:0})}
 else if(k==5){sfx.clang()}
@@ -309,7 +318,7 @@ const cur={y:Math.atan2(-fw.x,-fw.z),p:Math.asin(clamp(fw.y,-1,1))};
 if(last){let dy=cur.y-last.y;dy=Math.atan2(Math.sin(dy),Math.cos(dy));yaw+=dy*CFG.sens;pit=clamp(pit+(cur.p-last.p)*CFG.sens,-1.2,1.2)}last=cur}
 addEventListener('deviceorientation',orient);
 async function setGyro(on){if(on&&window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission){try{on=await DeviceOrientationEvent.requestPermission()=='granted'}catch(e){on=false}}gyro=on;last=null}
-$('startBtn').onclick=()=>{try{audio()}catch(e){}setGyro(CFG.tilt);try{document.documentElement.requestFullscreen().then(()=>screen.orientation.lock('landscape')).catch(()=>{})}catch(e){}$('menu').classList.remove('on');panel(`<h1>BRIGHTNESS</h1><div id="shape" style="width:70px;height:90px;margin:14px auto"></div><p>Raise this until you can barely see the shape.</p><input type="range" id="cb" min=".6" max="2" step=".1" value="${CFG.bright}">`,'Begin',()=>build(0));const show=()=>{const v=Math.round(17*CFG.bright);$('shape').style.background=`rgb(${v},${v},${v})`};show();$('cb').oninput=e=>{CFG.bright=+e.target.value;bright();save();show()};bag=[];ORDER=newOrder();S.lastGot=false;};
+$('startBtn').onclick=()=>{try{audio()}catch(e){}setGyro(CFG.tilt);try{document.documentElement.requestFullscreen().then(()=>screen.orientation.lock('landscape')).catch(()=>{})}catch(e){}$('menu').classList.remove('on');panel(`<h1>BRIGHTNESS</h1><div id="shape" style="width:70px;height:90px;margin:14px auto"></div><p>Raise this until you can barely see the shape.</p><input type="range" id="cb" min=".6" max="2" step=".1" value="${CFG.bright}">`,'Begin',()=>{sfx.slam();sfx.clang();$('black').style.display='block';S.paused=true;setTimeout(()=>{S.paused=false;build(0)},1700)});const show=()=>{const v=Math.round(17*CFG.bright);$('shape').style.background=`rgb(${v},${v},${v})`};show();$('cb').oninput=e=>{CFG.bright=+e.target.value;bright();save();show()};bag=[];ORDER=newOrder();S.lastGot=false;};
 
 function solid(x,z){const r=.28;
 if(z>14.7){return !(Math.abs(x)<1.3-r&&z<17.75-r)||(S.ride<6.9&&z<15.45)}
@@ -320,14 +329,14 @@ function info2(){panel('<h1>HOW TO PLAY</h1><p style="text-align:left">Walk: lef
 function settings(){panel(`<h1>PAUSED</h1><label>Volume<input type="range" id="sv" min="0" max="1.6" step=".1" value="${CFG.vol}"></label><label>Brightness<input type="range" id="sb" min=".6" max="2" step=".1" value="${CFG.bright}"></label><label>Tilt sensitivity<input type="range" id="ss" min=".8" max="3" step=".1" value="${CFG.sens}"></label><p><button id="st">Gyroscope: ${CFG.tilt?'on':'off'}</button></p><p>Best with headphones, lights off and brightness kept low.</p>`,'Resume');
 $('sv').oninput=e=>{CFG.vol=+e.target.value;if(master)master.gain.value=CFG.vol;save()};$('sb').oninput=e=>{CFG.bright=+e.target.value;bright();save()};$('ss').oninput=e=>{CFG.sens=+e.target.value;save()};
 $('st').onclick=async()=>{CFG.tilt=!CFG.tilt;save();await setGyro(CFG.tilt);$('st').textContent='Gyroscope: '+(CFG.tilt?(gyro?'on':'blocked'):'off')}}
-const credits=()=>panel('<h1>RETURN TO SENDER</h1><p>Created by <b>Madeeha Anwar</b></p><p>Built with Claude</p><p>© 2026 Madeeha Anwar</p><p>Voice of "John": Madeeha Anwar<br>Sound effects: Editron<br>Ambient music: Aidan Halm</p>');
+const credits=()=>panel('<h1>NIGHTLINE COURIER</h1><p>Created by <b>Madeeha Anwar</b></p><p>Built with Claude</p><p>© 2026 Madeeha Anwar</p><p>Voice of "John": Madeeha Anwar<br>Sound effects: Editron<br>Ambient music: Aidan Halm</p>');
 ['','2'].forEach(k=>{$('infoBtn'+k).onclick=info2;$('setBtn'+k).onclick=settings;$('credBtn'+k).onclick=credits});
 function bright(){R.toneMapping=T.LinearToneMapping;R.toneMappingExposure=CFG.bright;if(scene)scene.traverse(o=>{if(o.material)o.material.needsUpdate=true})}bright();
 let installEv;addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEv=e});
 $('installBtn').onclick=()=>{if(installEv){installEv.prompt();installEv=null}else panel('<h1>INSTALL</h1><p>Android (Chrome): menu ⋮, then Install app or Add to Home screen.</p><p>iPhone (Safari): Share, then Add to Home Screen.</p>')};
 if(matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches)$('installBtn').style.display='none';
 if('serviceWorker' in navigator&&location.protocol=='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-const LINES=[["It's colder than usual tonight.","What's that smell? Something's gone off.",'Did someone else clock in tonight?'],["That smell again. What's rotting in here?",'Why are my hands shaking?',"I've seen these street names before."],["That smell. It's following me.",'Easy, John. Just finish the shift.']];
+const LINES=[["It's colder than usual tonight.","What's that smell? Something's gone off.",'Did someone else clock in tonight?','Who stacks parcels like this?','Some of these dates are older than me.','Just three. Grab them and go.'],["That smell again. What's rotting in here?",'Why are my hands shaking?',"I've seen these street names before.",'No windows should be down here.','Was that frame always crooked?',"It's cold. My hands are colder."],["That smell. It's following me.",'Easy, John. Just finish the shift.','How deep does this building go?',"I can't remember driving here.",'Why does my chest hurt?']];
 let prev=0,alarmT=0,breathT=3,stepD=0,walking=false;
 function loop(now){requestAnimationFrame(loop);const dt=Math.min((now-prev)/1000,.05)||0;prev=now;if(!scene)return;
 if(S.state=='charge'&&!S.paused){cam.rotation.set(pit,yaw,0);rushStep(dt)}
@@ -347,8 +356,8 @@ if(!W.seenCells.has(cell)){W.seenCells.add(cell);if(S.cool<0&&Math.random()<[.35
 if(!S.grab)checkPanic()
 timed(dt)
 if(!S.liftSaid&&!S.panic&&p.z>15.4&&S.ride>12){S.liftSaid=true;say('Going home already? Not yet.')}
-S.talk-=dt;if(S.talk<0&&!S.panic&&S.line<LINES[S.floor].length){S.talk=rnd(28,40);say(LINES[S.floor][S.line++])}
-const f=W.follower;if(f){S.idle+=dt;const dx=f.position.x-p.x,dz=f.position.z-p.z,d=Math.hypot(dx,dz),seen=(-Math.sin(yaw)*dx-Math.cos(yaw)*dz)/d>.2,bx=p.x+Math.sin(yaw)*2.4,bz=p.z+Math.cos(yaw)*2.4;if(!seen&&d>4&&S.idle>12&&!solid(bx,bz)&&bz<13){f.position.set(bx,.23,bz);S.idle=0;sfx.scrape()}}
+S.talk-=dt;if(S.talk<0&&!S.panic&&S.line<LINES[S.floor].length){S.talk=rnd(13,19);say(LINES[S.floor][S.line++])}
+const f=W.follower;if(f){S.idle+=dt;const dx=f.position.x-p.x,dz=f.position.z-p.z,d=Math.hypot(dx,dz),seen=(-Math.sin(yaw)*dx-Math.cos(yaw)*dz)/d>.2,bx=p.x+Math.sin(yaw)*2.4,bz=p.z+Math.cos(yaw)*2.4;if(S.busy<=0&&!seen&&d>4&&S.idle>12&&!solid(bx,bz)&&bz<13){f.position.set(bx,.23,bz);S.idle=0;sfx.scrape()}}
 if(S.panic){W.button.material.emissive.set(Math.sin(now*.02)>0?0xff1500:0x1a0000);W.lift.position.x=rnd(-.03,.03);W.doors[0].position.x=-1.9+rnd(-.12,0);W.doors[1].position.x=1.9+rnd(0,.12)}
 if(S.panic){alarmT-=dt;if(alarmT<0){alarmT=1;const a=W.items.find(i=>i.type=='alarm');a&&sfx.alarm(clamp(.5/Math.max(1,p.distanceTo(a.m.position)),.015,.16))}}
 if(S.time<=0){const n=S.floor;charge(()=>panel('<h1>SHIFT INCOMPLETE.</h1><p>PLEASE CLOCK IN AGAIN.</p><p style="opacity:.6">See you again, John.</p>','Clock in',()=>{bag=bag.filter(i=>i<n*2);build(n)}))}}
@@ -362,7 +371,7 @@ obj()}
 W.sign.map=W.signTex[ready()?1:0];
 let tip='';if(S.state=='play'&&!S.paused)for(const it of W.items){it.m.getWorldPosition(spot3);const dx=spot3.x-cam.position.x,dz=spot3.z-cam.position.z,d=Math.hypot(dx,dz);if(d<2.7&&(-Math.sin(yaw)*dx-Math.cos(yaw)*dz)/d>.75&&!(it.type=='alarm'&&!S.panic))tip={exit:ready()?'Tap the handle to open':'Locked',parcel:'Tap to pick up',scrap:'Tap to pick up',alarm:'Press the button',clip:'Tap to read'}[it.type]}
 $('hint').textContent=tip;$('hint').style.display=tip?'block':'none';
-const t=Math.max(0,Math.ceil(S.time));$('time').textContent=S.state=='ride'?'Floor '+(S.floor+1)+' ▲ 11:58':(t/60|0)+':'+String(t%60).padStart(2,'0');$('time').style.color=S.panic||t<30?'#ff4a35':'#ddd5c5';
+const t=Math.max(0,Math.ceil(S.time));$('time').textContent=S.state=='ride'?'Floor '+Math.round([0,-4,-9][S.floor]+([-4,-9,-17][S.floor]-[0,-4,-9][S.floor])*Math.min(S.ride/6,1))+' ▼':(t/60|0)+':'+String(t%60).padStart(2,'0');$('time').style.color=S.panic||t<30?'#ff4a35':'#ddd5c5';
 cam.rotation.set(pit,yaw,0);R.render(scene,cam)}
 requestAnimationFrame(loop);
 </script>
