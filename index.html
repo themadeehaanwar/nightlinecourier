@@ -99,10 +99,10 @@ function loadSounds(){['background','john-1','john-2','drop','riser','clock','pi
 function play(n,vol=.7,o={}){if(!A||!BUF[n])return null;const src=A.createBufferSource(),g=A.createGain();src.buffer=BUF[n];src.loop=!!o.loop;g.gain.value=vol;let out=g;
 if(o.from){const pn=A.createPanner();pn.panningModel='HRTF';pn.rolloffFactor=0;pn.positionX?(pn.positionX.value=o.from[0],pn.positionZ.value=o.from[1]):pn.setPosition(o.from[0],0,o.from[1]);g.connect(pn);out=pn}
 src.connect(g);out.connect(master);src.start();return{src,g}}
-function loop(n,vol){if(vol>0){if(!LOOPS[n])LOOPS[n]=play(n,vol,{loop:true});else LOOPS[n].g.gain.value=vol}else if(LOOPS[n]){LOOPS[n].src.stop();delete LOOPS[n]}}
-function mixLoops(){if(!A)return;const on=S.state=='play'||S.state=='ride',t=S.time;loop('background',S.state=='menu'?0:.28);if(BUF.background)droneGain.gain.value=0;
-loop('tension',on&&S.floor==2&&!S.panic?.14:0);loop('clock',S.state=='play'&&!S.paused&&t<=60?.45:0);loop('heartbeat',S.state=='play'&&!S.paused&&t<=30?.7:0);
-const a=S.panic&&S.state=='play'&&!S.paused?W.items.find(i=>i.type=='alarm'):null,d=a?Math.hypot(cam.position.x,cam.position.z-17.65):0;loop('radio',a?clamp(1.6-d*.03,.7,1.5):0)}
+function amb(n,vol){if(vol>0){if(!LOOPS[n])LOOPS[n]=play(n,vol,{loop:true});else LOOPS[n].g.gain.value=vol}else if(LOOPS[n]){LOOPS[n].src.stop();delete LOOPS[n]}}
+function mixLoops(){if(!A)return;const on=S.state=='play'||S.state=='ride',t=S.time;amb('background',S.state=='menu'?0:.28);if(BUF.background)droneGain.gain.value=0;
+amb('tension',on&&S.floor==2&&!S.panic?.14:0);amb('clock',S.state=='play'&&!S.paused&&t<=60?.45:0);amb('heartbeat',S.state=='play'&&!S.paused&&t<=30?.7:0);
+const a=S.panic&&S.state=='play'&&!S.paused?W.items.find(i=>i.type=='alarm'):null,d=a?Math.hypot(cam.position.x,cam.position.z-17.65):0;amb('radio',a?clamp(1.6-d*.03,.7,1.5):0)}
 
 function noise(f1,f2,dur,vol,delay=0,Q=1,type='bandpass'){if(!A)return;if(!noiseBuf){noiseBuf=A.createBuffer(1,A.sampleRate*2,A.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
 const t=A.currentTime+delay,o=A.createBufferSource(),f=A.createBiquadFilter(),g=A.createGain();o.buffer=noiseBuf;o.loop=true;f.type=type;f.Q.value=Q;f.frequency.setValueAtTime(f1,t);f.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(vol,t+dur*.2);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(f);f.connect(g);g.connect(master);o.start(t);o.stop(t+dur)}

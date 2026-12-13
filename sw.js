@@ -1,4 +1,4 @@
-const C='rts-v5';
+const C='rts-v6';
 self.addEventListener('install',()=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 // network first, so updates arrive; cached copy when offline
