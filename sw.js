@@ -1,4 +1,4 @@
-const C='nl-v7';
+const C='nl-v8';
 self.addEventListener('install',()=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 // network first, so updates arrive; cached copy when offline
